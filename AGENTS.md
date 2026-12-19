@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Use TanStack Start file routes with shared presentation in `src/components`; keep client interactions separate from future protected services to allow incremental SaaS delivery.
+- Define Capi.ia colors and typography as semantic tokens in `src/styles.css`; use CDN asset pointers for brand imagery to keep the repository lightweight.

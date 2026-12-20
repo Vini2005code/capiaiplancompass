@@ -1,0 +1,7 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { CareDashboard } from '@/components/care-dashboard';
+import { panelSearch, safeSection } from '@/lib/care';
+import { careQuery } from '@/lib/care.queries';
+export const Route = createFileRoute('/_authenticated/painel')({validateSearch:panelSearch,loaderDeps:({search})=>({page:Math.max(1,Math.min(10000,search.pagina))}),loader:({context,deps})=>context.queryClient.ensureQueryData(careQuery(deps.page)),head:()=>({meta:[{title:'Meu painel — Capi.ia'},{name:'description',content:'Seu perfil, produtos e cuidados capilares em um só lugar.'},{property:'og:title',content:'Meu painel — Capi.ia'},{property:'og:description',content:'Seu cuidado, do seu jeito.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex'}]}),pendingComponent:()=> <div className="care-loading">Preparando seu cantinho de cuidado…</div>,errorComponent:({reset})=><div className="care-loading"><p>Não foi possível carregar seu painel.</p><button className="button" onClick={reset}>Tentar novamente</button></div>,notFoundComponent:()=> <div className="care-loading">Não encontramos esse cuidado.</div>,component:Panel});
+function Panel(){const search=Route.useSearch();const page=Math.max(1,Math.min(10000,search.pagina));const {data}=useSuspenseQuery(careQuery(page));return <CareDashboard section={safeSection(search.secao)} page={page} data={data}/>;}

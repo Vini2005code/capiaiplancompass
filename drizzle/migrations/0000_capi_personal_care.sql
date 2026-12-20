@@ -1,0 +1,17 @@
+CREATE TABLE public.hair_profiles (user_id uuid PRIMARY KEY, display_name text NOT NULL DEFAULT '', hair_type text NOT NULL DEFAULT '', curl_pattern text NOT NULL DEFAULT '', procedures text NOT NULL DEFAULT '', heat_tools text NOT NULL DEFAULT '', difficulties text NOT NULL DEFAULT '', goal text NOT NULL DEFAULT '', wash_frequency text NOT NULL DEFAULT '', care_time text NOT NULL DEFAULT '', condition text NOT NULL DEFAULT '', updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.hair_profiles TO authenticated;
+GRANT ALL ON public.hair_profiles TO service_role;
+ALTER TABLE public.hair_profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY hair_profile_owner ON public.hair_profiles FOR ALL TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));
+CREATE TABLE public.products (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, name text NOT NULL, brand text NOT NULL DEFAULT '', category text NOT NULL, ingredients text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX products_owner_created_idx ON public.products(user_id, created_at DESC, id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.products TO authenticated;
+GRANT ALL ON public.products TO service_role;
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+CREATE POLICY products_owner ON public.products FOR ALL TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));
+CREATE TABLE public.routine_tasks (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, title text NOT NULL, care_type text NOT NULL, scheduled_date date NOT NULL, completed boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX routine_owner_date_idx ON public.routine_tasks(user_id, scheduled_date, id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.routine_tasks TO authenticated;
+GRANT ALL ON public.routine_tasks TO service_role;
+ALTER TABLE public.routine_tasks ENABLE ROW LEVEL SECURITY;
+CREATE POLICY routine_tasks_owner ON public.routine_tasks FOR ALL TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));

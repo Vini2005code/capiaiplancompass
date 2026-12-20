@@ -14,7 +14,114 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      hair_profiles: {
+        Row: {
+          care_time: string
+          condition: string
+          curl_pattern: string
+          difficulties: string
+          display_name: string
+          goal: string
+          hair_type: string
+          heat_tools: string
+          procedures: string
+          updated_at: string
+          user_id: string
+          wash_frequency: string
+        }
+        ComputedFields: never
+        Insert: {
+          care_time?: string
+          condition?: string
+          curl_pattern?: string
+          difficulties?: string
+          display_name?: string
+          goal?: string
+          hair_type?: string
+          heat_tools?: string
+          procedures?: string
+          updated_at?: string
+          user_id: string
+          wash_frequency?: string
+        }
+        Update: {
+          care_time?: string
+          condition?: string
+          curl_pattern?: string
+          difficulties?: string
+          display_name?: string
+          goal?: string
+          hair_type?: string
+          heat_tools?: string
+          procedures?: string
+          updated_at?: string
+          user_id?: string
+          wash_frequency?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          brand: string
+          category: string
+          created_at: string
+          id: string
+          ingredients: string
+          name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand?: string
+          category: string
+          created_at?: string
+          id?: string
+          ingredients?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          brand?: string
+          category?: string
+          created_at?: string
+          id?: string
+          ingredients?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      routine_tasks: {
+        Row: {
+          care_type: string
+          completed: boolean
+          created_at: string
+          id: string
+          scheduled_date: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          care_type: string
+          completed?: boolean
+          created_at?: string
+          id?: string
+          scheduled_date: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          care_type?: string
+          completed?: boolean
+          created_at?: string
+          id?: string
+          scheduled_date?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

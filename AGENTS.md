@@ -30,5 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application architecture
-- Use TanStack Start file routes with shared presentation in `src/components`; keep client interactions separate from future protected services to allow incremental SaaS delivery.
+- Use TanStack Start file routes with shared presentation in `src/components`; keep client interactions separate from protected services to allow incremental SaaS delivery.
 - Define Capi.ia colors and typography as semantic tokens in `src/styles.css`; use CDN asset pointers for brand imagery to keep the repository lightweight.
+
+- Use Lovable Cloud for persistent care records; enforce owner-only RLS and server authentication so each client accesses only her own data.
+- Keep the public app entry separate from the authenticated panel; keep marketing content at its own presentation route to preserve independent delivery.

@@ -6,4 +6,4 @@
 - [x] Primeira etapa: Lovable Cloud, entrada com Google/Lovable, painel, perfil capilar, armário e cronograma manual.
 - [ ] Consultora IA, fotos de evolução e recursos Premium: próximos módulos do produto completo, ainda indisponíveis nesta primeira etapa.
 - [ ] Contratação real e administração comercial: aguardam configuração de pagamentos; não há assinaturas ou cobranças simuladas.
-- [ ] Verificar painel, registros privados, apresentação preservada e testes.
+- [x] Verificar painel no computador/celular; perfil persistente; criar, editar e remover produtos; concluir e remover cuidados; saída; apresentação preservada; 11 testes.

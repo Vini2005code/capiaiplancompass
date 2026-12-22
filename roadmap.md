@@ -4,6 +4,9 @@
 - [x] Priorizar o app e preservar a estrutura da apresentação para retomar depois.
 - [x] App pelo navegador, no celular e computador; apresentação separada em /apresentacao.
 - [x] Primeira etapa: Lovable Cloud, entrada com Google/Lovable, painel, perfil capilar, armário e cronograma manual.
-- [ ] Consultora IA, fotos de evolução e recursos Premium: próximos módulos do produto completo, ainda indisponíveis nesta primeira etapa.
+- [ ] Sprint 1: ativar consultora IA com perfil e produtos reais; aguarda escolhas sobre organização e armazenamento das conversas.
+- [x] Sprint 1: retirar evolução, scanner, comparador, planejamento e assinatura do menu; verificar menu no computador e celular e apresentação preservada.
+- [ ] Sprint 1: conferir respostas reais, histórico completo, erros e conversa no celular; aguarda definição do histórico e ativação da conversa.
+- [ ] Fotos de evolução e recursos Premium: módulos posteriores, fora da Sprint 1.
 - [ ] Contratação real e administração comercial: aguardam configuração de pagamentos; não há assinaturas ou cobranças simuladas.
 - [x] Verificar painel no computador/celular; perfil persistente; criar, editar e remover produtos; concluir e remover cuidados; saída; apresentação preservada; 11 testes.

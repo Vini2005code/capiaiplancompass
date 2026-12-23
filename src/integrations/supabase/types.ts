@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      consultant_exchanges: {
+        Row: {
+          answer: string
+          created_at: string
+          error_message: string
+          id: string
+          question: string
+          request_id: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string
+          created_at?: string
+          error_message?: string
+          id?: string
+          question: string
+          request_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          error_message?: string
+          id?: string
+          question?: string
+          request_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       hair_profiles: {
         Row: {
           care_time: string

@@ -35,3 +35,5 @@ use the editor.
 
 - Use Lovable Cloud for persistent care records; enforce owner-only RLS and server authentication so each client accesses only her own data.
 - Keep the public app entry separate from the authenticated panel; keep marketing content at its own presentation route to preserve independent delivery.
+
+- Keep consultant inference server-only through the Lovable AI Gateway SDK; persist owner-scoped exchanges and claim each send before inference to prevent duplicate billing.

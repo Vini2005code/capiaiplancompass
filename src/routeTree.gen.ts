@@ -15,6 +15,7 @@ import { Route as ApresentacaoRouteImport } from './routes/apresentacao'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
+import { Route as ApiConsultoraRouteImport } from './routes/api/consultora'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -45,6 +46,11 @@ const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
   path: '/painel',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiConsultoraRoute = ApiConsultoraRouteImport.update({
+  id: '/api/consultora',
+  path: '/api/consultora',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/planos': typeof PlanosRoute
   '/painel': typeof AuthenticatedPainelRoute
+  '/api/consultora': typeof ApiConsultoraRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/planos': typeof PlanosRoute
   '/painel': typeof AuthenticatedPainelRoute
+  '/api/consultora': typeof ApiConsultoraRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -68,12 +76,15 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/planos': typeof PlanosRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
+  '/api/consultora': typeof ApiConsultoraRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/apresentacao' | '/auth' | '/planos' | '/painel'
+  fullPaths:
+    '/' | '/apresentacao' | '/auth' | '/planos' | '/painel' | '/api/consultora'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/apresentacao' | '/auth' | '/planos' | '/painel'
+  to:
+    '/' | '/apresentacao' | '/auth' | '/planos' | '/painel' | '/api/consultora'
   id:
     | '__root__'
     | '/'
@@ -82,6 +93,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/planos'
     | '/_authenticated/painel'
+    | '/api/consultora'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -90,6 +102,7 @@ export interface RootRouteChildren {
   ApresentacaoRoute: typeof ApresentacaoRoute
   AuthRoute: typeof AuthRoute
   PlanosRoute: typeof PlanosRoute
+  ApiConsultoraRoute: typeof ApiConsultoraRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -136,6 +149,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPainelRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/consultora': {
+      id: '/api/consultora'
+      path: '/api/consultora'
+      fullPath: '/api/consultora'
+      preLoaderRoute: typeof ApiConsultoraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -156,6 +176,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApresentacaoRoute: ApresentacaoRoute,
   AuthRoute: AuthRoute,
   PlanosRoute: PlanosRoute,
+  ApiConsultoraRoute: ApiConsultoraRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

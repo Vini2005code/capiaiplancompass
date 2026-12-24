@@ -122,3 +122,69 @@ describe("Atendimento protegido e sem reenvio automático", () => {
     expect(mocks.inference).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Confirmação e armazenamento da resposta", () => {
+  function prepare() {
+    const saved = query({ data: { id: "exchange" }, error: null });
+    clientWith(
+      query({ data: null, error: null }),
+      query({ data: { id: "exchange" }, error: null }),
+      query({ data: null, error: null }),
+      query({ data: [], error: null }),
+      query({ data: [], error: null }),
+      saved,
+    );
+    return saved;
+  }
+  it("só confirma a resposta depois de gravar o texto completo", async () => {
+    const saved = prepare();
+    mocks.inference.mockResolvedValueOnce({
+      async *[Symbol.asyncIterator]() {
+        yield { type: "response.output_text.delta", delta: "Cuide dos fios." };
+        yield { type: "response.completed" };
+      },
+    });
+    const response = await consultantEndpoint(request());
+    const events = await response.text();
+    expect(saved.update).toHaveBeenCalledWith({ answer: "Cuide dos fios.", status: "complete" });
+    expect(events).toContain('"type":"complete"');
+  });
+  it("não salva texto parcial como orientação concluída", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const saved = prepare();
+    mocks.inference.mockResolvedValueOnce({
+      async *[Symbol.asyncIterator]() {
+        yield { type: "response.output_text.delta", delta: "Resposta parcial" };
+      },
+    });
+    const response = await consultantEndpoint(request());
+    const events = await response.text();
+    expect(saved.update).toHaveBeenCalledWith(expect.objectContaining({ status: "failed" }));
+    expect(saved.update).not.toHaveBeenCalledWith(expect.objectContaining({ status: "complete" }));
+    expect(events).toContain('"preserve":false');
+    expect(mocks.inference).toHaveBeenCalledTimes(1);
+  });
+  it("descarta uma resposta filtrada sem repetir a consulta", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const saved = prepare();
+    mocks.inference.mockResolvedValueOnce({
+      async *[Symbol.asyncIterator]() {
+        yield { type: "response.output_text.delta", delta: "Trecho filtrado" };
+        yield {
+          type: "response.incomplete",
+          response: { incomplete_details: { reason: "content_filter" } },
+        };
+      },
+    });
+    const response = await consultantEndpoint(request());
+    const events = await response.text();
+    expect(saved.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "failed",
+        error_message: expect.stringContaining("cuidados cosméticos capilares"),
+      }),
+    );
+    expect(events).toContain('"preserve":false');
+    expect(mocks.inference).toHaveBeenCalledTimes(1);
+  });
+});

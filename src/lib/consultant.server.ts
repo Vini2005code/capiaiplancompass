@@ -9,7 +9,8 @@ export async function consultantEndpoint(request: Request) {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin)
     return Response.json({ error: "Envio não permitido." }, { status: 403, headers });
-  const token = request.headers.get("authorization")?.replace(/^Bearer /, "");
+  const authorization = request.headers.get("authorization");
+  const token = authorization?.startsWith("Bearer ") ? authorization.slice(7) : undefined;
   if (!token || token.split(".").length !== 3)
     return Response.json({ error: "Entre na sua conta para conversar." }, { status: 401, headers });
   const url = process.env["SUPABASE_URL"];
@@ -118,6 +119,7 @@ async function generateAnswer(
   emit: (event: object) => void,
 ) {
   let answer = "";
+  let filteredStop = false;
   try {
     const [profile, products, history] = await Promise.all([
       client.from("hair_profiles").select("*").eq("user_id", userId).maybeSingle(),
@@ -161,7 +163,10 @@ async function generateAnswer(
         emit({ type: "delta", text: event.delta });
       }
       if (event.type === "response.completed") completed = true;
-      if (event.type === "response.incomplete") throw new Error("generation_incomplete");
+      if (event.type === "response.incomplete") {
+        filteredStop = event.response.incomplete_details?.reason === "content_filter";
+        throw new Error("generation_incomplete");
+      }
     }
     if (!completed || !answer.trim()) throw new Error("generation_incomplete");
     const saved = await client
@@ -187,7 +192,8 @@ async function generateAnswer(
         ? { code: error.code, outcome: error.outcome, ids: error.ids, remote: error.remote }
         : { reason: error instanceof Error ? error.message : "unknown" },
     );
-    const filtered = error instanceof GatewayError && error.remote?.code === "content_filter";
+    const filtered =
+      filteredStop || (error instanceof GatewayError && error.remote?.code === "content_filter");
     const message = filtered
       ? "Não foi possível responder a esse pedido. Faça uma pergunta sobre cuidados cosméticos capilares."
       : "Não foi possível concluir a resposta. Sua pergunta está salva; não repetimos o envio automaticamente.";

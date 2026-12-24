@@ -54,7 +54,7 @@ export function ConsultantChat() {
   const queryClient = useQueryClient();
   const history = useSuspenseInfiniteQuery(consultantHistoryQuery());
   const [draft, setDraft] = useState("");
-  const [live, setLive] = useState<{ question: string; answer: string } | null>(null);
+  const [live, setLive] = useState<{ id?: string; question: string; answer: string } | null>(null);
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const rows = history.data.pages
@@ -62,22 +62,24 @@ export function ConsultantChat() {
     .slice()
     .reverse();
   const pendingSaved = rows.some((row) => row.status === "pending");
-  const messages: ChatMessage[] = rows.flatMap((row) => [
-    {
-      id: row.id + "-user",
-      role: "user" as const,
-      parts: [{ type: "text" as const, text: row.question }],
-    },
-    ...(row.answer
-      ? [
-          {
-            id: row.id + "-assistant",
-            role: "assistant" as const,
-            parts: [{ type: "text" as const, text: row.answer }],
-          },
-        ]
-      : []),
-  ]);
+  const messages: ChatMessage[] = rows
+    .filter((row) => row.id !== live?.id)
+    .flatMap((row) => [
+      {
+        id: row.id + "-user",
+        role: "user" as const,
+        parts: [{ type: "text" as const, text: row.question }],
+      },
+      ...(row.answer
+        ? [
+            {
+              id: row.id + "-assistant",
+              role: "assistant" as const,
+              parts: [{ type: "text" as const, text: row.answer }],
+            },
+          ]
+        : []),
+    ]);
   const mutation = useMutation({
     retry: false,
     mutationFn: async (content: string) => {
@@ -114,6 +116,8 @@ export function ConsultantChat() {
       const consume = (line: string) => {
         if (!line.trim()) return;
         const event = streamEvent.parse(JSON.parse(line));
+        if (event.type === "started")
+          setLive((value) => (value ? { ...value, id: event.id } : value));
         if (event.type === "delta")
           setLive((value) => (value ? { ...value, answer: value.answer + event.text } : value));
         if (event.type === "complete") complete = true;
@@ -222,7 +226,12 @@ export function ConsultantChat() {
             </div>
           )}
           {[...messages, ...liveMessages].map((message) => (
-            <Message key={message.id} from={message.role} className="consultant-message">
+            <Message
+              key={message.id}
+              from={message.role}
+              className="consultant-message"
+              data-testid={message.id}
+            >
               <small>{message.role === "assistant" ? "Capi.ia" : "Você"}</small>
               <MessageContent>
                 {message.parts.map((part, index) =>
@@ -235,9 +244,11 @@ export function ConsultantChat() {
               </MessageContent>
             </Message>
           ))}
-          {busy && !live?.answer && (
-            <div role="status">
-              <Shimmer>Preparando seu cuidado…</Shimmer>
+          {busy && (
+            <div role="status" data-testid="consultant-sending">
+              <Shimmer>
+                {live?.answer ? "Finalizando e salvando sua resposta…" : "Preparando seu cuidado…"}
+              </Shimmer>
             </div>
           )}
           {!busy &&
